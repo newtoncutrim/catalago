@@ -48,6 +48,7 @@ function validarCategorias(d){
     }
   }
   for(const p of d.produtos){
+    if(p.disponivel!==undefined&&typeof p.disponivel!=='boolean')throw new Error('Informe se o produto está em estoque.');
     if(p.categoria==null||p.categoria===''){
       throw new Error('Escolha uma categoria para o produto.');
     }else if(!categorias.has(p.categoria))throw new Error('A categoria do produto não existe.');
@@ -70,8 +71,8 @@ function salvarFoto(f){
 }
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
-  if(req.method==='GET'&&(url==='/'||url==='/admin'))return enviar(res,200,fs.readFileSync(pagina),'text/html; charset=utf-8');
-  const estatico={'/favicon.ico':'image/x-icon','/whatsapp.png':'image/png','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8'};
+  if(req.method==='GET'&&(url==='/'||url==='/admin'||/^\/produto\/[^/]+$/.test(url)))return enviar(res,200,fs.readFileSync(pagina),'text/html; charset=utf-8');
+  const estatico={'/vendor/toastify-1.12.0.js':'text/javascript; charset=utf-8','/vendor/toastify-1.12.0.css':'text/css; charset=utf-8','/favicon.ico':'image/x-icon','/whatsapp.png':'image/png','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8'};
   if(req.method==='GET'&&Object.hasOwn(estatico,url)&&fs.existsSync(path.join(__dirname,'public',url)))
     return enviar(res,200,fs.readFileSync(path.join(__dirname,'public',url)),estatico[url],'no-cache');
   if(req.method==='GET'&&url==='/api/catalogo')return enviar(res,200,ler());

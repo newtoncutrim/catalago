@@ -93,6 +93,11 @@ test('categorias: cadastro, edição, exclusão e validação da API',async t=>{
     dados.categorias=dados.categorias.filter(c=>!ids.has(c.id));
     await salvar(dados);assert.equal(atual.produtos.length,quantidade);
   });
+  await t.test('salva disponibilidade e rejeita valores inválidos',async()=>{
+    await recusar(d=>d.produtos[0].disponivel='sim',/em estoque/);
+    const dados=structuredClone(atual);dados.produtos[0].disponivel=false;
+    await salvar(dados);assert.equal(atual.produtos[0].disponivel,false);
+  });
   await t.test('impede sobrescrita por outra versão do catálogo',async()=>{
     assert.equal((await api.salvar({...atual,v:0})).status,409);
   });
