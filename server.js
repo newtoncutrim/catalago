@@ -6,10 +6,53 @@ fs.mkdirSync(FOTOS,{recursive:true});
 const db=new DatabaseSync(path.join(DIR,'loja.db'));
 db.exec('CREATE TABLE IF NOT EXISTS catalogo(id INTEGER PRIMARY KEY, dados TEXT NOT NULL)');
 const pagina=path.join(__dirname,'public','index.html');
+const inicial=JSON.parse(fs.readFileSync(pagina,'utf8').match(/id="dados">([\s\S]*?)<\/script>/)[1]);
 const ler=()=>JSON.parse(db.prepare('SELECT dados FROM catalogo WHERE id=1').get().dados);
 const gravar=d=>db.prepare('INSERT OR REPLACE INTO catalogo VALUES(1,?)').run(JSON.stringify(d));
 if(!db.prepare('SELECT 1 FROM catalogo').get())
-  gravar(JSON.parse(fs.readFileSync(pagina,'utf8').match(/id="dados">([\s\S]*?)<\/script>/)[1]));
+  gravar(inicial);
+const legado=ler();
+let migrado=false;
+if(!Array.isArray(legado.categorias)){
+  legado.categorias=inicial.categorias;
+  migrado=true;
+}
+const semCategoria=legado.produtos.filter(p=>!legado.categorias.some(c=>c.id===p.categoria));
+if(semCategoria.length){
+  if(!legado.categorias.some(c=>c.id==='roupas'))legado.categorias.push({id:'roupas',nome:'Roupas',pai:null});
+  semCategoria.forEach(p=>p.categoria='roupas');
+  migrado=true;
+}
+if(migrado){
+  legado.v=Math.max(Date.now(),(legado.v||0)+1);
+  gravar(legado);
+}
+
+function validarCategorias(d){
+  if(!Array.isArray(d.categorias))throw new Error('Informe as categorias do catálogo.');
+  const categorias=new Map(), nomes=new Set();
+  for(const c of d.categorias){
+    if(!c||typeof c.id!=='string'||!/^[a-z0-9-]{1,100}$/.test(c.id)||categorias.has(c.id))throw new Error('Categoria inválida ou repetida.');
+    if(typeof c.nome!=='string'||!c.nome.trim()||c.nome.trim().length>80)throw new Error('O nome da categoria deve ter de 1 a 80 caracteres.');
+    c.nome=c.nome.trim();
+    c.pai=c.pai||null;
+    const chave=JSON.stringify([c.pai,c.nome.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR')]);
+    if(nomes.has(chave))throw new Error('Já existe uma categoria com esse nome neste grupo.');
+    nomes.add(chave);categorias.set(c.id,c);
+  }
+  for(const c of d.categorias){
+    const vistos=new Set([c.id]);let pai=c.pai;
+    while(pai){
+      if(!categorias.has(pai)||vistos.has(pai))throw new Error('A categoria principal é inválida.');
+      vistos.add(pai);pai=categorias.get(pai).pai;
+    }
+  }
+  for(const p of d.produtos){
+    if(p.categoria==null||p.categoria===''){
+      throw new Error('Escolha uma categoria para o produto.');
+    }else if(!categorias.has(p.categoria))throw new Error('A categoria do produto não existe.');
+  }
+}
 
 const hash=t=>crypto.createHash('sha256').update(String(t)).digest();
 const autorizado=req=>{let s='';try{s=decodeURIComponent(req.headers['x-senha']||'')}catch{}return crypto.timingSafeEqual(hash(s),hash(SENHA))};
@@ -28,7 +71,7 @@ function salvarFoto(f){
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
   if(req.method==='GET'&&(url==='/'||url==='/admin'))return enviar(res,200,fs.readFileSync(pagina),'text/html; charset=utf-8');
-  const estatico={'/whatsapp.png':'image/png','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8'};
+  const estatico={'/favicon.ico':'image/x-icon','/whatsapp.png':'image/png','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8'};
   if(req.method==='GET'&&Object.hasOwn(estatico,url)&&fs.existsSync(path.join(__dirname,'public',url)))
     return enviar(res,200,fs.readFileSync(path.join(__dirname,'public',url)),estatico[url],'no-cache');
   if(req.method==='GET'&&url==='/api/catalogo')return enviar(res,200,ler());
@@ -52,11 +95,12 @@ http.createServer((req,res)=>{
         if(!Array.isArray(d.produtos))throw 0;
         const atual=ler();
         if(d.v!==atual.v)return enviar(res,409,{});
+        validarCategorias(d);
         for(const p of d.produtos){p.fotos=(p.fotos||(p.foto?[p.foto]:[])).map(salvarFoto);delete p.foto}
-        d.v=Date.now();gravar(d);enviar(res,200,d);
-      }catch{enviar(res,400,{})}
+        d.v=Math.max(Date.now(),(atual.v||0)+1);gravar(d);enviar(res,200,d);
+      }catch(e){enviar(res,400,{erro:e.message||'Catálogo inválido.'})}
     });
     return;
   }
   enviar(res,404,{});
-}).listen(3000,()=>console.log('Catálogo na porta 3000'));
+}).listen(Number(process.env.PORT||3000),function(){console.log('Catálogo na porta '+this.address().port)});

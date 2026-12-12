@@ -24,21 +24,29 @@ Para testar no próprio computador, use `DOMINIO=localhost` e acesse `https://lo
 
 ## Primeiros passos no painel
 1. Em **Loja e contato**, coloque título, frase, WhatsApp (55 + DDD + número, só dígitos), endereço, horário, pagamento e Instagram. Toque em **Salvar loja**.
-2. Em **Promoções**, marque as peças de teste (**Selecionar todos**, antes de cadastrar as suas) e toque em **Remover selecionados**.
-3. Em **Produtos**, cadastre as peças.
+2. Em **Produtos**, marque as peças de teste (**Selecionar todos**, antes de cadastrar as suas) e toque em **Excluir selecionados**.
+3. Em **Categorias**, confira as categorias e crie outras se precisar. Em **Produtos**, cadastre as peças escolhendo uma categoria.
 4. Faça um pedido de teste pelo celular.
 
 ## Seções do painel
-**Produtos:** nome, descrição, preço, preço antigo, etiqueta "Últimas peças" e até 4 fotos (JPG, PNG ou WebP). Use **Editar** ou **Remover** na lista. Ao editar, fotos novas substituem todas as antigas.
+**Produtos:** nome, categoria obrigatória, descrição, preço, preço antigo, etiqueta "Últimas peças" e até 4 fotos (JPG, PNG ou WebP). Use **Editar** ou **Remover** na lista. Ao editar, fotos novas substituem todas as antigas.
+
+Em **Gerenciar produtos**, marque vários produtos ou use **Selecionar todos** e depois **Excluir selecionados**. Confira a quantidade e confirme a exclusão. **Desmarcar todos** limpa a seleção.
+
+**Categorias:** a loja começa com Roupas (Masculino e Feminino), Calçados, Acessórios, Perfumes e Relógios. Adicione, edite ou exclua categorias; o campo **Categoria principal** permite criar subcategorias. Ao excluir uma categoria, suas subcategorias também são excluídas. Se houver produtos, escolha outra categoria para recebê-los; os produtos são preservados. Nomes repetidos dentro da mesma categoria principal não são permitidos.
+
+Na página principal, escolha **Categoria** para exibir apenas os produtos desse grupo. Selecionar uma categoria principal também mostra os produtos das suas subcategorias. A barra **Pesquisar no catálogo** busca por nome, descrição e categoria enquanto você digita, sem diferenciar maiúsculas ou acentos. A busca respeita a categoria selecionada; **Limpar** apaga a pesquisa mantendo a categoria, e **Todas as categorias** permite pesquisar na loja inteira.
+
+Todos os produtos precisam de uma categoria válida. Produtos de instalações antigas sem classificação são migrados para **Roupas**; ajuste a categoria pelo painel quando necessário. Para classificar vários de uma vez, marque os produtos, escolha **Categoria para os produtos selecionados** e toque em **Mover selecionados para categoria**.
 
 **Promoções**
 - Desconto na loja toda: calculado sobre o preço normal; 0 desliga. Não soma com a oferta da peça (vale o menor preço).
 - Desconto à vista e por quantidade (padrão: 5% e 10% a partir de 4 peças). Não somam entre si, vale o maior. Aplicam-se no carrinho, inclusive sobre peças em promoção.
-- Em vários produtos: marque as peças na lista de Produtos e aplique, tire a oferta ou remova.
+- Em vários produtos: marque as peças na lista de Produtos e aplique ou tire a oferta. Para excluir em lote, use **Excluir selecionados** em Produtos.
 
 **Mensagem de boas-vindas:** liga ou desliga a janela e muda título, mensagem e botão. Mensagem em branco usa o texto automático dos descontos. Texto próprio não altera o cálculo.
 
-**Loja e contato:** dados do topo, do rodapé e o número que recebe pedidos e dúvidas. Importar um catálogo antigo substitui os produtos atuais.
+**Loja e contato:** dados do topo, do rodapé e o número que recebe pedidos e dúvidas. Importar um catálogo antigo substitui os produtos atuais. Para arquivos sem categorias, escolha a categoria de destino no campo acima da importação.
 
 ## Como a cliente compra
 Escolhe as peças, abre o carrinho, informa pagamento, nome e observação e toca em **Enviar pelo WhatsApp**. A mensagem abre pronta e ela precisa confirmar o envio. Não há pagamento online nem controle de estoque: confirme disponibilidade e valor na conversa.
@@ -77,6 +85,8 @@ Faça `make backup`, substitua os arquivos (mantenha `.env`, `public/whatsapp.pn
 
 ## Tecnologias e arquivos
 HTML, CSS e JavaScript puros; Node.js 24; SQLite; Docker Compose; Caddy (HTTPS).
+
+Para rodar os testes da API e da migração com Node.js 24: `node --test`. Eles usam bancos temporários, sem alterar os dados da loja.
 
 ```
 public/index.html   loja e painel
