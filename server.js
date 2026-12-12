@@ -75,6 +75,11 @@ http.createServer((req,res)=>{
   const estatico={'/vendor/toastify-1.12.0.js':'text/javascript; charset=utf-8','/vendor/toastify-1.12.0.css':'text/css; charset=utf-8','/favicon.ico':'image/x-icon','/whatsapp.png':'image/png','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8'};
   if(req.method==='GET'&&Object.hasOwn(estatico,url)&&fs.existsSync(path.join(__dirname,'public',url)))
     return enviar(res,200,fs.readFileSync(path.join(__dirname,'public',url)),estatico[url],'no-cache');
+  const asset=/^\/assets\/([a-z0-9-]+\.(jpg|png|webp|svg|woff2))$/.exec(url);
+  if(req.method==='GET'&&asset){
+    const arquivo=path.join(__dirname,'public','assets',asset[1]);
+    if(fs.existsSync(arquivo))return enviar(res,200,fs.readFileSync(arquivo),{jpg:'image/jpeg',png:'image/png',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2'}[asset[2]],'no-cache');
+  }
   if(req.method==='GET'&&url==='/api/catalogo')return enviar(res,200,ler());
   const foto=/^\/fotos\/([a-f0-9]{24}\.(jpeg|png|webp))$/.exec(url);
   if(req.method==='GET'&&foto){

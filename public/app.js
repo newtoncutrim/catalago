@@ -120,6 +120,18 @@ function renderCategorias(){
   if(categoriaAtiva&&!categorias().some(c=>c.id===categoriaAtiva))categoriaAtiva='';
   opcoesCategorias($('filtro-categoria'),'Todas as categorias');
   $('filtro-categoria').value=categoriaAtiva;
+  const principais=categorias().filter(c=>!c.pai);
+  const botaoCategoria=(id,nome,rolar=false)=>{
+    const b=el('button',nome,()=>{
+      categoriaAtiva=id;$('filtro-categoria').value=id;
+      renderProdutos();
+      if(rolar)$('catalogo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
+    b.type='button';b.dataset.categoria=id;b.setAttribute('aria-pressed',String(categoriaAtiva===id));
+    return b;
+  };
+  $('categorias-loja').replaceChildren(botaoCategoria('','Toda a coleção',true),...principais.map(c=>botaoCategoria(c.id,c.nome,true)));
+  $('categorias-abas').replaceChildren(botaoCategoria('','Todas as peças'),...principais.map(c=>botaoCategoria(c.id,c.nome)));
 }
 const normalizarBusca=texto=>String(texto||'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR');
 $('busca').oninput=()=>renderProdutos();
@@ -128,18 +140,21 @@ $('filtro-categoria').onchange=()=>{categoriaAtiva=$('filtro-categoria').value;r
 $('filtros-catalogo').onsubmit=e=>{e.preventDefault();renderProdutos()};
 $('limpar-busca').onclick=()=>{$('busca').value='';renderProdutos();$('busca').focus()};
 const lista=p=>p.fotos||(p.foto?[p.foto]:[]);
+const fotosExemplo=['vestido','blusa','jeans','saia','linho','camisa','short','macacao','body','jaqueta'];
+const produtoExemplo=p=>lista(p).length>0&&lista(p).every(f=>f.startsWith('data:image/svg+xml,')&&f.includes('foto%20de%20teste'));
+const fotosVitrine=p=>produtoExemplo(p)?['/assets/exemplo-'+fotosExemplo[(Number(p.id)-1)%fotosExemplo.length||0]+'.jpg']:lista(p);
 function carrossel(p,abrir){
   const c=el('div','',abrir,'car');
-  const fs=lista(p);
+  const fs=fotosVitrine(p);
   if(!fs.length)c.append(el('div','',null,'sem'));
-  for(const f of fs){const i=el('img');i.src=f;i.alt=p.titulo;c.append(i)}
+  for(const f of fs){const i=el('img');i.src=f;i.alt=produtoExemplo(p)?'Foto ilustrativa de '+p.titulo:p.titulo;i.loading='lazy';i.decoding='async';i.width=600;i.height=800;c.append(i)}
   return c;
 }
 const cheio=p=>p.antigo>p.preco?p.antigo:p.preco;
 const valor=p=>d.geral?Math.min(p.preco,Math.round(cheio(p)*(100-d.geral))/100):p.preco;
 const emOferta=p=>valor(p)<cheio(p);
-function preco(p){const e=el('div');if(emOferta(p))e.append(el('s',R(cheio(p))));e.append(el('b',R(valor(p))));return e}
-const cfg=()=>({nomeloja:'Bela Vitta Store',frase:'Moda em Cajari, MA. Escolha as peças e envie o pedido pelo WhatsApp.',pvista:5,pqtd:10,minimo:4,mostrar:true,mtitulo:'Descontos para você',mtexto:'',mbotao:'Ver as peças',...d});
+function preco(p){const e=el('div','',null,'produto-preco');if(emOferta(p))e.append(el('s',R(cheio(p))));e.append(el('b',R(valor(p))));return e}
+const cfg=()=>({nomeloja:'Bela Vitta Store',frase:'Moda em Cajari, MA. Escolha as peças e envie o pedido pelo WhatsApp.',pvista:5,pqtd:10,minimo:4,mostrar:false,mtitulo:'Descontos para você',mtexto:'',mbotao:'Ver as peças',...d});
 function resumo(){
   const q=escolhidos().reduce((s,p)=>s+cart[p.id],0),sub=total();
   const c=cfg();
@@ -160,7 +175,7 @@ function paginaProduto(){
   const galeria=el('div','',null,'produto-galeria'),miniaturas=el('div','',null,'produto-miniaturas');
   const quadro=el('div','',null,'produto-foto'),imagem=el('img'),contador=el('span','',null,'foto-contador');
   imagem.alt=p.titulo;
-  const fotos=lista(p);let indice=0;
+  const fotos=fotosVitrine(p);let indice=0;
   const mostrar=n=>{
     indice=(n+fotos.length)%fotos.length;imagem.src=fotos[indice];
     contador.textContent=(indice+1)+'/'+fotos.length;
@@ -178,6 +193,7 @@ function paginaProduto(){
       }
     }
   }else quadro.append(el('p','Foto indisponível'));
+  if(produtoExemplo(p))quadro.append(el('span','Foto ilustrativa',null,'foto-ilustrativa'));
   galeria.append(miniaturas,quadro);
   const info=el('div','',null,'produto-info'),status=el('p',disponivel(p)?'● Em estoque':'● Esgotado',null,'estoque '+(disponivel(p)?'disponivel':'esgotado'));
   const compra=el('form','',null,'produto-compra'),controle=el('div','',null,'produto-quantidade');
@@ -243,7 +259,6 @@ $('mover-categoria').onclick=()=>{
 const oficial=new Image();
 oficial.alt='';oficial.width=oficial.height=56;
 oficial.onload=()=>{$('duvidas').replaceChildren(oficial);$('duvidas').style.background='transparent'};
-oficial.src='/whatsapp.png';
 function aviso(c){
   $('m-titulo').textContent=c.mtitulo;
   $('m-texto').textContent=c.mtexto;
@@ -262,11 +277,20 @@ function loja(){
   document.title=$('h-titulo').textContent=c.nomeloja;
   $('h-frase').textContent=c.frase;
   const i=d.info||{};
-  const linhas=[['Localização',i.endereco||'Cajari, MA'],['Horário',i.horario],['Formas de pagamento',i.formas],['Instagram',i.instagram&&'@'+i.instagram]];
+  const linhas=[['Onde estamos',i.endereco||'Cajari, Maranhão'],['Horário',i.horario],['Pagamento',i.formas]];
   const mapa=el('a','Ver no mapa');
   mapa.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.nomeloja+' '+(i.endereco||'Cajari MA'));
-  $('rodape').replaceChildren(el('h2',c.nomeloja),...linhas.filter(l=>l[1]).map(l=>el('p',l[0]+': '+l[1])),mapa);
+  mapa.target='_blank';mapa.rel='noopener';
+  const marca=el('div','',null,'rodape-marca');marca.append(el('span','BV',null,'rodape-monograma'),el('h2',c.nomeloja),el('p','Seu estilo. Sua essência.'));
+  const contatos=el('div','',null,'rodape-contatos');contatos.append(el('h3','Vamos nos encontrar'),...linhas.filter(l=>l[1]).map(l=>{const p=el('p');p.append(el('span',l[0]),document.createTextNode(l[1]));return p}),mapa);
+  const atalhos=el('div','',null,'rodape-atalhos');atalhos.append(el('h3','Explore a Bela Vitta'));
+  for(const [texto,href] of [['A coleção','/#catalogo'],['Sobre a loja','/#sobre']]){const a=el('a',texto);a.href=href;atalhos.append(a)}
+  if(i.instagram){const a=el('a','Instagram ↗');a.href='https://www.instagram.com/'+encodeURIComponent(i.instagram.replace(/^@/,''))+'/';a.target='_blank';a.rel='noopener';atalhos.append(a)}
+  if(d.zap){const a=el('a','Fale pelo WhatsApp ↗');a.href='https://wa.me/'+d.zap;a.target='_blank';a.rel='noopener';atalhos.append(a)}
+  $('rodape').replaceChildren(marca,contatos,atalhos);
+  $('ano-atual').textContent=new Date().getFullYear();
   $('duvidas').hidden=!d.zap||admin;
+  if(d.zap&&!admin&&!oficial.getAttribute('src'))oficial.src='/whatsapp.png';
   $('duvidas').href=`https://wa.me/${d.zap}?text=${encodeURIComponent(`Olá, ${c.nomeloja}! Tenho uma dúvida.`)}`;
   $('faixa').hidden=!d.geral;
   $('faixa').textContent=`Toda a loja com ${d.geral}% OFF`;
@@ -289,6 +313,7 @@ function preencher(){
 $('entendi').onclick=()=>$('promo').close();
 
 function renderProdutos(){
+  document.querySelectorAll('[data-categoria]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.categoria===categoriaAtiva)));
   const busca=$('busca').value.trim(),termos=normalizarBusca(busca).split(/\s+/).filter(Boolean);
   const ids=categoriaAtiva?descendentes(categoriaAtiva):null;
   const produtos=d.produtos.filter(p=>{
@@ -307,11 +332,15 @@ function renderProdutos(){
     const a=el('article');
     const h=el('h3'),link=el('a',p.titulo);link.href=linkProduto(p);h.append(link);
     const tags=el('div','',null,'tags');
-    if(emOferta(p))tags.append(el('span',d.geral?d.geral+'% OFF na loja':'Oferta'));
+    if(emOferta(p))tags.append(el('span','−'+Math.round((1-valor(p)/cheio(p))*100)+'%'));
     if(p.ultimas)tags.append(el('span','Últimas peças'));
-    const fotoLink=el('a');fotoLink.href=linkProduto(p);fotoLink.setAttribute('aria-label','Ver '+p.titulo);fotoLink.append(carrossel(p));
-    const comprar=el('button',disponivel(p)?'Adicionar ao carrinho':'Esgotado',()=>mudar(p.id,1,true));comprar.disabled=!disponivel(p);
-    a.append(tags,fotoLink,h,el('p',caminhoCategoria(p.categoria),null,'produto-categoria'),el('p',p.desc),preco(p),el('p',disponivel(p)?'Em estoque':'Esgotado',null,'estoque '+(disponivel(p)?'disponivel':'esgotado')),comprar);
+    const fotoLink=el('a','',null,'produto-imagem');fotoLink.href=linkProduto(p);fotoLink.setAttribute('aria-label','Ver '+p.titulo);fotoLink.append(carrossel(p),tags);
+    if(produtoExemplo(p))fotoLink.append(el('span','Foto ilustrativa',null,'foto-ilustrativa'));
+    const comprar=el('button',disponivel(p)?'Adicionar à sacola':'Esgotado',()=>mudar(p.id,1,true),'adicionar-produto');comprar.disabled=!disponivel(p);comprar.setAttribute('aria-label',disponivel(p)?'Adicionar '+p.titulo+' ao carrinho':p.titulo+' esgotado');
+    const corpo=el('div','',null,'produto-card-info');
+    corpo.append(el('p',caminhoCategoria(p.categoria),null,'produto-categoria'),h,preco(p));
+    if(!disponivel(p))corpo.append(el('p','Esgotado',null,'estoque esgotado'));
+    a.append(fotoLink,corpo,comprar);
     return a;
   }));
 }
@@ -323,7 +352,7 @@ function render(){
     const r=el('div','',null,'row');
     const k=el('input');k.type='checkbox';k.className='sel';k.checked=sel.has(p.id);
     k.setAttribute('aria-label','Selecionar '+p.titulo);k.onchange=()=>{if(k.checked)sel.add(p.id);else sel.delete(p.id);atualizarSelecao()};
-    const mini=el('img');mini.alt='';mini.src=lista(p)[0]||'';mini.hidden=!lista(p)[0];
+    const mini=el('img');mini.alt='';mini.src=fotosVitrine(p)[0]||'';mini.hidden=!lista(p)[0];
     const nome=el('span',p.titulo+(p.antigo>p.preco?' (em oferta)':''));
     nome.append(el('small',caminhoCategoria(p.categoria)+' · '+(disponivel(p)?'Em estoque':'Esgotado')));
     r.append(k,mini,nome,el('button','Editar',()=>editar(p)),el('button','Remover',()=>{
@@ -341,7 +370,7 @@ function render(){
 let ultimoToast=null;
 function notificarAdicao(p,n){
   if(ultimoToast)ultimoToast.hideToast();
-  ultimoToast=Toastify({text:n+' '+(n===1?'peça adicionada':'peças adicionadas')+' ao carrinho: '+p.titulo,duration:3500,close:true,gravity:'top',position:'right',offset:{y:76},stopOnFocus:true,escapeMarkup:true,ariaLive:'polite',className:'aviso-carrinho',style:{background:'#15803D'}}).showToast();
+  ultimoToast=Toastify({text:n+' '+(n===1?'peça adicionada':'peças adicionadas')+' à sacola: '+p.titulo,duration:3500,close:true,gravity:'top',position:'right',offset:{y:100},stopOnFocus:true,escapeMarkup:true,ariaLive:'polite',className:'aviso-carrinho',style:{background:'#20201d',color:'#fff9e9'}}).showToast();
   ultimoToast.toastElement.querySelector('.toast-close').setAttribute('aria-label','Fechar notificação');
 }
 function mudar(id,n,notificar=false){
@@ -457,7 +486,7 @@ $('salvar').onclick=()=>{
   if(i<0)d.produtos.push(p);else d.produtos[i]=p;
   guardar();limpar();render();
 };
-addEventListener('hashchange',()=>location.reload());
+addEventListener('hashchange',()=>{if((location.hash==='#admin')!==admin&&location.pathname!=='/admin')location.reload()});
 async function iniciar(){
   try{d=await (await fetch('/api/catalogo',{cache:'no-store'})).json()}
   catch(e){alert('Não consegui carregar o catálogo. Tente recarregar.');return}
@@ -468,7 +497,9 @@ async function iniciar(){
     if(ok)sessionStorage.setItem('senha',senha);else{sessionStorage.removeItem('senha');alert('Senha incorreta.')}
   }
   $('admin').hidden=!ok;
-  if(ok)for(const e of document.querySelectorAll('header,main,#faixa,#rodape'))e.style.display='none';
+  document.body.classList.toggle('modo-admin',ok);
+  document.body.classList.toggle('modo-produto',!!rotaProduto);
+  if(ok)for(const e of document.querySelectorAll('header,main,#faixa,footer,#inicio-loja,#sobre,.aviso-topo'))e.style.display='none';
   preencher();
   render();
   if(!admin&&!rotaProduto&&cfg().mostrar&&(cfg().mtexto||cfg().pvista||cfg().pqtd)&&!sessionStorage.getItem('promo')){$('promo').showModal();sessionStorage.setItem('promo','1')}
