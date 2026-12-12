@@ -2,6 +2,8 @@
 
 Catálogo online com carrinho e pedido pelo WhatsApp, com painel para administrar a loja.
 
+A vitrine tem identidade em amarelo e preto, monograma BV, navegação por categorias, busca, sacola lateral e apresentação da marca. Ela se adapta ao computador e ao celular. A foto de abertura é uma campanha ilustrativa; os produtos de teste exibem fotos identificadas como ilustrativas. Fotos cadastradas pelo painel são preservadas. Os arquivos e as fontes visuais estão documentados em [ASSETS.md](ASSETS.md).
+
 ## Acesso
 | O quê | Endereço |
 |---|---|
@@ -21,6 +23,20 @@ make up      # constrói e sobe
 ```
 
 Para testar no próprio computador, use `DOMINIO=localhost` e acesse `https://localhost` (o navegador avisa sobre o certificado).
+
+### Rodar localmente no Windows
+
+Precisa apenas do **Node.js 24**. O SQLite já vem no Node.js e não há pacotes npm para instalar.
+
+No PowerShell, dentro da pasta do projeto, rode:
+
+```powershell
+.\iniciar-local.cmd
+```
+
+Abra a loja em `http://localhost:3000` e o painel em `http://localhost:3000/admin`. A senha do painel é a `ADMIN_SENHA` do `.env`. O comando cria o `.env` a partir do exemplo se ele não existir e salva o banco e as fotos em `data/`, que fica fora do Git. Para parar, pressione **Ctrl+C** no terminal.
+
+Essa execução usa HTTP local e dispensa Docker, Caddy e make. Para rodar os testes, use `node --test`.
 
 ## Primeiros passos no painel
 1. Em **Loja e contato**, coloque título, frase, WhatsApp (55 + DDD + número, só dígitos), endereço, horário, pagamento e Instagram. Toque em **Salvar loja**.
@@ -92,6 +108,7 @@ Para rodar os testes da API e da migração com Node.js 24: `node --test`. Eles 
 public/index.html   loja e painel
 public/style.css    visual
 public/app.js       funções da loja e do painel
+public/assets/     monograma, foto de campanha, exemplos e fontes locais
 server.js           API, banco e fotos
 Dockerfile, docker-compose.yml, Makefile, .env.example
 ```

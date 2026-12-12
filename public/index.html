@@ -4,13 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bela Vitta Store</title>
+<meta name="description" content="Encontre seu próximo favorito na Bela Vitta Store. Explore a coleção e escolha suas peças com atendimento pelo WhatsApp.">
+<meta name="theme-color" content="#f3d34a">
 <link rel="stylesheet" href="/vendor/toastify-1.12.0.css">
 <link rel="stylesheet" href="/style.css">
-<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.ico?v=bv" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="/assets/favicon.svg?v=bv" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 </head>
 <body>
-<header><h1 id="h-titulo">Bela Vitta Store</h1><p id="h-frase">Moda em Cajari, MA. Escolha as peças e envie o pedido pelo WhatsApp.</p></header>
+<a class="pular-conteudo" href="#catalogo">Ir para os produtos</a>
+<div class="aviso-topo"><span>UM TOQUE DE ESTILO. MUITO DE VOCÊ.</span><span class="aviso-local">Cajari, Maranhão <span aria-hidden="true">↗</span></span></div>
+<header class="cabecalho">
+  <div class="cabecalho-conteudo">
+    <a class="marca" href="/" aria-label="Bela Vitta Store, início">
+      <img src="/assets/bv-monograma.svg" width="56" height="56" alt="" class="marca-simbolo">
+      <div><span id="h-titulo">Bela Vitta Store</span><span class="marca-assinatura">FEITA PARA O SEU MOMENTO</span></div>
+    </a>
+    <nav class="menu-principal" aria-label="Menu principal"><a href="/#catalogo">A coleção</a><a href="/#categorias-loja">Categorias</a><a href="/#sobre">A Bela Vitta</a></nav>
+    <div class="cabecalho-acoes">
+      <a class="buscar-atalho" href="/#busca" aria-label="Pesquisar produtos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></a>
+      <button id="abrir" type="button" aria-label="Abrir carrinho, 0 peças" aria-controls="cart" aria-expanded="false" aria-haspopup="dialog"><svg width="21" height="23" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16l1 15H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="carrinho-texto">Minha sacola</span><span id="carrinho-contador" aria-hidden="true">0</span></button>
+    </div>
+  </div>
+</header>
 <p id="faixa" hidden></p>
+<div id="inicio-loja">
+  <nav id="categorias-loja" class="categorias-loja" aria-label="Categorias da loja"></nav>
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="hero-texto">
+      <p class="sobretitulo"><span aria-hidden="true">✦</span> BEM-VINDA À BELA VITTA</p>
+      <h1 id="hero-titulo">Seu estilo.<br><span>Sua <em>essência.</em></span></h1>
+      <p class="hero-descricao">Peças que combinam com você.<br>Do dia a dia aos momentos que ficam.</p>
+      <a class="botao-colecao" href="#catalogo">Encontre seu próximo favorito <span aria-hidden="true">↗</span></a>
+      <div class="hero-rodape"><span class="hero-traco" aria-hidden="true"></span><span>SEJA VOCÊ. VISTA BELA VITTA.</span></div>
+    </div>
+    <div class="hero-visual">
+      <img class="hero-imagem" src="/assets/campanha-bela-vitta.png" alt="Inspiração Bela Vitta: vestido preto e acessórios naturais em uma composição de verão" fetchpriority="high" width="1024" height="1280">
+      <div class="hero-selo" aria-hidden="true"><span>BV</span><small>BELA VITTA<br>STORE</small></div>
+      <div class="hero-legenda"><span>O essencial é ser você.</span><span aria-hidden="true">01 / BV</span></div>
+    </div>
+  </section>
+  <div class="beneficios" aria-label="Como comprar na Bela Vitta">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m12 3 2.8 5.7L21 9.6l-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><p><strong>Escolhas com personalidade</strong><span>Encontre peças do seu jeito</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z"/><path d="M8 8c0 4 3 7 7 7l1-2-3-1-1 1-2-2 1-1-1-3-2 1Z"/></svg><p><strong>Peça pelo WhatsApp</strong><span>Sua sacola vira uma conversa</span></p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg><p><strong>Atendimento de perto</strong><span>Conte com a gente para escolher</span></p></div>
+  </div>
+</div>
 <section id="admin" hidden>
 <h2>Painel da loja</h2>
 <a href="/">Ver a loja</a>
@@ -73,11 +113,13 @@
 </details>
 </section>
 <main id="catalogo">
+<div class="colecao-cabecalho"><div><p class="sobretitulo">A NOSSA SELEÇÃO</p><h2>Encontre seu <em>novo favorito.</em></h2></div><span class="colecao-nota">Escolhido para fazer parte de você. <span aria-hidden="true">↙</span></span></div>
+<div id="categorias-abas" class="categorias-abas" role="group" aria-label="Filtrar por categoria"></div>
 <form id="filtros-catalogo" role="search" aria-label="Pesquisar e filtrar produtos">
 <div class="campo-busca">
 <label for="busca">Pesquisar no catálogo</label>
 <div class="busca-controle">
-<input id="busca" type="search" placeholder="Nome, descrição ou categoria" autocomplete="off" enterkeyhint="search" aria-controls="lista">
+<input id="busca" type="search" placeholder="O que combina com você hoje?" autocomplete="off" enterkeyhint="search" aria-controls="lista">
 <button id="limpar-busca" type="button" aria-label="Limpar pesquisa" hidden>Limpar</button>
 </div>
 </div>
@@ -98,10 +140,6 @@
 <div id="lista"></div>
 <p id="catalogo-vazio" hidden>Nenhum produto nesta categoria.</p>
 </main>
-<button class="p" id="abrir" type="button" aria-label="Abrir carrinho, 0 peças" aria-controls="cart" aria-expanded="false" aria-haspopup="dialog">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
-<span>Carrinho</span><span id="carrinho-contador" aria-hidden="true">0</span>
-</button>
 <main id="pagina-produto" hidden></main>
 <dialog id="excluir-categoria" aria-labelledby="excluir-categoria-titulo">
 <h2 id="excluir-categoria-titulo">Excluir categoria</h2>
@@ -110,7 +148,8 @@
 <p id="excluir-categoria-erro" role="alert"></p>
 <div class="row"><button id="confirmar-excluir-categoria">Excluir categoria</button><button id="cancelar-excluir-categoria">Cancelar</button></div>
 </dialog>
-<footer id="rodape"></footer>
+<section id="sobre" class="sobre-loja"><div class="sobre-monograma" aria-hidden="true">BV</div><div><p class="sobretitulo">MUITO PRAZER, BELA VITTA</p><h2>Mais do que vestir.<br><em>É se sentir você.</em></h2><p id="h-frase">Moda em Cajari, MA. Escolha as peças e envie o pedido pelo WhatsApp.</p><a href="#catalogo">Descubra a coleção <span aria-hidden="true">↗</span></a></div><span class="sobre-asterisco" aria-hidden="true">✳</span></section>
+<footer><div id="rodape"></div><div class="rodape-base"><span>© <span id="ano-atual"></span> Bela Vitta Store. Feita para o seu momento.</span><a href="/admin">Área da loja <span aria-hidden="true">↗</span></a></div></footer>
 <a id="duvidas" target="_blank" rel="noopener" aria-label="Tirar dúvidas no WhatsApp" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><g fill="#15803D"><circle cx="8" cy="11" r="1.4"/><circle cx="12" cy="11" r="1.4"/><circle cx="16" cy="11" r="1.4"/></g></svg></a>
 <dialog id="promo">
   <h2 id="m-titulo">Descontos para você</h2>
