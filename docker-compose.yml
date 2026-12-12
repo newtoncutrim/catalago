@@ -1,0 +1,18 @@
+services:
+  loja:
+    build: .
+    restart: unless-stopped
+    environment:
+      ADMIN_SENHA: ${ADMIN_SENHA:?defina ADMIN_SENHA no arquivo .env}
+    volumes:
+      - dados:/data
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMINIO:?defina DOMINIO no arquivo .env} --to loja:3000
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy:/data
+volumes:
+  dados:
+  caddy:
