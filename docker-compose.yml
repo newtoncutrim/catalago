@@ -2,6 +2,9 @@ services:
   loja:
     build: .
     restart: unless-stopped
+    env_file:
+      - path: .env.local
+        required: false
     environment:
       ADMIN_SENHA: ${ADMIN_SENHA:?defina ADMIN_SENHA no arquivo .env}
     volumes:

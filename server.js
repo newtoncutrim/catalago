@@ -1,5 +1,11 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const {DatabaseSync}=require('node:sqlite');
+/* FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+const ambienteLocal=path.join(__dirname,'.env.local');
+if(fs.existsSync(ambienteLocal))process.loadEnvFile(ambienteLocal);
+const {criarCotador,validarFrete}=require('./frete');
+const cotador=criarCotador({token:process.env.MELHOR_ENVIO_TOKEN,contato:process.env.MELHOR_ENVIO_CONTATO,sandbox:process.env.MELHOR_ENVIO_SANDBOX==='true'});
+*/
 const SENHA=process.env.ADMIN_SENHA||'', DIR=process.env.DATA_DIR||'/data', FOTOS=path.join(DIR,'fotos');
 if(SENHA.length<8){console.error('Defina ADMIN_SENHA com 8 ou mais caracteres.');process.exit(1)}
 fs.mkdirSync(FOTOS,{recursive:true});
@@ -13,6 +19,12 @@ if(!db.prepare('SELECT 1 FROM catalogo').get())
   gravar(inicial);
 const legado=ler();
 let migrado=false;
+const atualizarPromocao=db.prepare('PRAGMA user_version').get().user_version<1;
+// Atualiza a antiga promoção padrão; mantém promoções personalizadas.
+if(atualizarPromocao&&legado.minimo===4&&(legado.pqtd===undefined||legado.pqtd===10)){
+  legado.minimo=3;
+  migrado=true;
+}
 if(!Array.isArray(legado.categorias)){
   legado.categorias=inicial.categorias;
   migrado=true;
@@ -27,6 +39,7 @@ if(migrado){
   legado.v=Math.max(Date.now(),(legado.v||0)+1);
   gravar(legado);
 }
+if(atualizarPromocao)db.exec('PRAGMA user_version=1');
 
 function validarCategorias(d){
   if(!Array.isArray(d.categorias))throw new Error('Informe as categorias do catálogo.');
@@ -81,6 +94,20 @@ http.createServer((req,res)=>{
     if(fs.existsSync(arquivo))return enviar(res,200,fs.readFileSync(arquivo),{jpg:'image/jpeg',png:'image/png',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2'}[asset[2]],'no-cache');
   }
   if(req.method==='GET'&&url==='/api/catalogo')return enviar(res,200,ler());
+  /* FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+  if(req.method==='GET'&&url==='/api/frete')return enviar(res,200,{disponivel:cotador.disponivel(ler())});
+  if(req.method==='POST'&&url==='/api/frete'){
+    const partes=[];let tamanho=0;
+    req.on('data',parte=>{tamanho+=parte.length;if(tamanho>16384)req.destroy();else partes.push(parte)});
+    req.on('end',async()=>{
+      try{
+        const pedido=JSON.parse(Buffer.concat(partes));
+        enviar(res,200,await cotador.calcular(ler(),pedido));
+      }catch(e){enviar(res,e.status||400,{erro:e instanceof SyntaxError?'Confira os dados da consulta de frete.':e.message})}
+    });
+    return;
+  }
+  */
   const foto=/^\/fotos\/([a-f0-9]{24}\.(jpeg|png|webp))$/.exec(url);
   if(req.method==='GET'&&foto){
     const arq=path.join(FOTOS,foto[1]);
@@ -102,6 +129,8 @@ http.createServer((req,res)=>{
         const atual=ler();
         if(d.v!==atual.v)return enviar(res,409,{});
         validarCategorias(d);
+        // FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+        // validarFrete(d.frete);
         for(const p of d.produtos){p.fotos=(p.fotos||(p.foto?[p.foto]:[])).map(salvarFoto);delete p.foto}
         d.v=Math.max(Date.now(),(atual.v||0)+1);gravar(d);enviar(res,200,d);
       }catch(e){enviar(res,400,{erro:e.message||'Catálogo inválido.'})}

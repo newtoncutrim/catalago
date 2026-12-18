@@ -8,10 +8,11 @@ const path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
 
 const raiz=path.resolve(__dirname,'..'),senha='senha-de-teste';
-async function iniciar(t,dados){
+async function iniciar(t,dados,versaoBanco=0){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'bela-vitta-test-'));
   if(dados){
     const db=new DatabaseSync(path.join(dir,'loja.db'));
+    db.exec('PRAGMA user_version='+versaoBanco);
     db.exec('CREATE TABLE catalogo(id INTEGER PRIMARY KEY, dados TEXT NOT NULL)');
     db.prepare('INSERT INTO catalogo VALUES(1,?)').run(JSON.stringify(dados));db.close();
   }
@@ -121,6 +122,26 @@ test('migra catálogo antigo sem perder produtos, fotos, configurações ou desc
 test('não recria categorias que já foram excluídas',async t=>{
   const api=await iniciar(t,{v:20,categorias:[],produtos:[]});
   assert.deepEqual(await api.ler(),{v:20,categorias:[],produtos:[]});
+});
+
+test('atualiza a antiga promoção padrão para 10% a partir de 3 peças',async t=>{
+  const api=await iniciar(t,{v:20,categorias:[],produtos:[],minimo:4,pqtd:10,pvista:5});
+  const atual=await api.ler();
+  assert.equal(atual.minimo,3);
+  assert.equal(atual.pqtd,10);
+  assert.equal(atual.pvista,5);
+  assert(atual.v>20);
+});
+
+test('preserva descontos por quantidade personalizados',async t=>{
+  const api=await iniciar(t,{v:20,categorias:[],produtos:[],minimo:4,pqtd:15});
+  assert.deepEqual(await api.ler(),{v:20,categorias:[],produtos:[],minimo:4,pqtd:15});
+});
+
+test('não reaplica a migração após o administrador alterar a promoção',async t=>{
+  const dados={v:20,categorias:[],produtos:[],minimo:4,pqtd:10};
+  const api=await iniciar(t,dados,1);
+  assert.deepEqual(await api.ler(),dados);
 });
 
 test('classifica produtos antigos sem categoria mesmo com categorias já cadastradas',async t=>{

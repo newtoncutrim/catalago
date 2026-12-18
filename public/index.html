@@ -21,7 +21,7 @@
       <img src="/assets/bv-monograma.svg" width="56" height="56" alt="" class="marca-simbolo">
       <div><span id="h-titulo">Bela Vitta Store</span><span class="marca-assinatura">FEITA PARA O SEU MOMENTO</span></div>
     </a>
-    <nav class="menu-principal" aria-label="Menu principal"><a href="/#catalogo">A coleção</a><a href="/#categorias-loja">Categorias</a><a href="/#sobre">A Bela Vitta</a></nav>
+    <nav class="menu-principal" aria-label="Menu principal"><a href="/#catalogo">A coleção</a><a href="/#categorias-loja">Categorias</a><a href="/#sobre">A Bela Vitta</a><a href="/#afiliados">Seja afiliado</a></nav>
     <div class="cabecalho-acoes">
       <a class="buscar-atalho" href="/#busca" aria-label="Pesquisar produtos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></a>
       <button id="abrir" type="button" aria-label="Abrir carrinho, 0 peças" aria-controls="cart" aria-expanded="false" aria-haspopup="dialog"><svg width="21" height="23" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16l1 15H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="carrinho-texto">Minha sacola</span><span id="carrinho-contador" aria-hidden="true">0</span></button>
@@ -29,6 +29,7 @@
   </div>
 </header>
 <p id="faixa" hidden></p>
+<aside id="promocao-quantidade" class="promocao-quantidade" aria-label="Desconto por quantidade" hidden></aside>
 <div id="inicio-loja">
   <nav id="categorias-loja" class="categorias-loja" aria-label="Categorias da loja"></nav>
   <section class="hero" aria-labelledby="hero-titulo">
@@ -99,6 +100,20 @@
 <button class="p salvarloja">Salvar mensagem</button>
 <button id="testar">Ver como fica</button>
 </details>
+<!-- FRETE PAUSADO: descomentar este bloco ao reativar a consulta por CEP.
+<details id="configuracao-frete"><summary>Frete por CEP</summary>
+<p>Cotação de PAC e Sedex pelo Melhor Envio. Configure o token e o e-mail técnico no arquivo .env.local do servidor.</p>
+<p id="frete-config-status" role="status"></p>
+<label><input id="frete-ativo" type="checkbox">Ativar estimativa de frete na sacola</label>
+<label>CEP de onde os pedidos serão enviados<input id="frete-origem" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label>
+<p>Informe o peso e as medidas médios de uma peça já embalada. Serão usados para estimar o envio de cada unidade da sacola; o valor final depende da embalagem real.</p>
+<label>Peso por peça embalada (kg)<input id="frete-peso" type="number" min="0.001" max="30" step="0.001"></label>
+<label>Altura por peça embalada (cm)<input id="frete-altura" type="number" min="0.1" max="100" step="0.1"></label>
+<label>Largura por peça embalada (cm)<input id="frete-largura" type="number" min="0.1" max="100" step="0.1"></label>
+<label>Comprimento por peça embalada (cm)<input id="frete-comprimento" type="number" min="0.1" max="100" step="0.1"></label>
+<button class="p" id="salvar-frete">Salvar frete</button>
+</details>
+-->
 <details><summary>Loja e contato</summary>
 <label>Título da loja<input id="nomeloja" ></label>
 <label>Frase abaixo do título<textarea id="frase"></textarea></label>
@@ -148,6 +163,24 @@
 <p id="excluir-categoria-erro" role="alert"></p>
 <div class="row"><button id="confirmar-excluir-categoria">Excluir categoria</button><button id="cancelar-excluir-categoria">Cancelar</button></div>
 </dialog>
+<section id="afiliados" class="afiliados" aria-labelledby="afiliados-titulo">
+  <div class="afiliados-apresentacao">
+    <p class="sobretitulo">SEJA AFILIADO À BELA VITTA</p>
+    <h2 id="afiliados-titulo">Indique. Venda.<br><em>Ganhe uma renda extra.</em></h2>
+    <p>Faça parte do nosso programa de afiliados e ganhe <strong>20% de comissão</strong> nas vendas dos produtos da loja que você indicar.</p>
+    <p>Sem estoque e sem sair de casa: compartilhe nosso catálogo com seus contatos e transforme suas indicações em renda extra.</p>
+    <a id="afiliados-whatsapp" class="botao-colecao" target="_blank" rel="noopener" hidden>Quero ser afiliado <span aria-hidden="true">↗</span></a>
+    <p id="afiliados-sem-contato">Entre em contato com a loja para participar.</p>
+  </div>
+  <div class="afiliados-detalhes">
+    <div class="afiliados-comissao"><strong>20%</strong><span>de comissão<br>nas vendas por indicação</span></div>
+    <ol class="afiliados-passos">
+      <li><h3>Fale com a gente</h3><p>Entre em contato com a loja para começar como afiliado.</p></li>
+      <li><h3>Compartilhe o catálogo</h3><p>Indique os produtos para amigos, familiares e pelas suas redes sociais. Você não precisa manter estoque.</p></li>
+      <li><h3>Ganhe com suas indicações</h3><p>Quando sua indicação gerar uma venda, você ganha 20% de comissão. Combine com a loja como identificar suas indicações e receber sua comissão.</p></li>
+    </ol>
+  </div>
+</section>
 <section id="sobre" class="sobre-loja"><div class="sobre-monograma" aria-hidden="true">BV</div><div><p class="sobretitulo">MUITO PRAZER, BELA VITTA</p><h2>Mais do que vestir.<br><em>É se sentir você.</em></h2><p id="h-frase">Moda em Cajari, MA. Escolha as peças e envie o pedido pelo WhatsApp.</p><a href="#catalogo">Descubra a coleção <span aria-hidden="true">↗</span></a></div><span class="sobre-asterisco" aria-hidden="true">✳</span></section>
 <footer><div id="rodape"></div><div class="rodape-base"><span>© <span id="ano-atual"></span> Bela Vitta Store. Feita para o seu momento.</span><a href="/admin">Área da loja <span aria-hidden="true">↗</span></a></div></footer>
 <a id="duvidas" target="_blank" rel="noopener" aria-label="Tirar dúvidas no WhatsApp" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><g fill="#15803D"><circle cx="8" cy="11" r="1.4"/><circle cx="12" cy="11" r="1.4"/><circle cx="16" cy="11" r="1.4"/></g></svg></a>
@@ -162,8 +195,19 @@
 <dialog id="cart" aria-labelledby="carrinho-titulo">
   <div class="carrinho-cabecalho"><h2 id="carrinho-titulo">Seu carrinho</h2><button id="fechar-carrinho" type="button" aria-label="Fechar carrinho" autofocus>×</button></div>
   <p id="carrinho-resumo" role="status"></p>
+  <p id="carrinho-promocao" class="carrinho-promocao" role="status" hidden></p>
   <div id="linhas"></div>
-  <label>Pagamento<select id="pagamento"><option value="vista">À vista</option><option value="outro">Cartão ou parcelado</option></select></label>
+  <label>Pagamento<select id="pagamento"><option value="pix">Pix à vista</option><option value="cartao_vista">Cartão à vista</option><option value="cartao_parcelado">Parcelado no cartão</option></select></label>
+  <!-- FRETE PAUSADO: descomentar este bloco ao reativar a consulta por CEP.
+  <section class="frete-sacola" aria-labelledby="frete-titulo">
+    <h3 id="frete-titulo">Estimar frete</h3>
+    <label for="frete-cep">CEP de entrega (opcional)</label>
+    <div class="frete-consulta"><input id="frete-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" pattern="[0-9]{5}-?[0-9]{3}" aria-describedby="frete-status"><button id="calcular-frete" type="button" disabled>Calcular</button></div>
+    <p id="frete-status" role="status">Consulte a entrega com a loja pelo WhatsApp.</p>
+    <fieldset id="frete-opcoes" hidden><legend>Opções de envio</legend><div id="frete-resultados"></div></fieldset>
+    <p class="frete-nota">Estimativa com peso e embalagem médios. Prazo em dias úteis após a postagem. Confirme o frete e o prazo com a loja.</p>
+  </section>
+  -->
   <div id="totais"></div>
   <label>Seu nome<input id="nome" autocomplete="name" placeholder="Seu nome"></label>
   <label>Observações<input id="obs" placeholder="Tamanho, cor, endereço ou observação"></label>

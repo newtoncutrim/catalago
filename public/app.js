@@ -3,6 +3,8 @@ const admin=location.pathname==='/admin'||location.hash==='#admin';
 let d=JSON.parse($('dados').textContent), cart={}, editando=null, fotos=[];
 let senha=sessionStorage.getItem('senha')||'', fila=Promise.resolve();
 let categoriaAtiva='', categoriaEditando=null, categoriaExcluindo=null;
+// FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+// let freteDisponivel=false,cotacaoFrete=null,consultaFrete=null,timerFrete=null;
 const rotaProduto=/^\/produto\/([^/]+)$/.exec(location.pathname);
 try{cart=JSON.parse(sessionStorage.getItem('carrinho')||'{}');if(!cart||typeof cart!=='object'||Array.isArray(cart))cart={}}catch{cart={}}
 const disponivel=p=>p.disponivel!==false;
@@ -154,11 +156,12 @@ const cheio=p=>p.antigo>p.preco?p.antigo:p.preco;
 const valor=p=>d.geral?Math.min(p.preco,Math.round(cheio(p)*(100-d.geral))/100):p.preco;
 const emOferta=p=>valor(p)<cheio(p);
 function preco(p){const e=el('div','',null,'produto-preco');if(emOferta(p))e.append(el('s',R(cheio(p))));e.append(el('b',R(valor(p))));return e}
-const cfg=()=>({nomeloja:'Bela Vitta Store',frase:'Moda em Cajari, MA. Escolha as peças e envie o pedido pelo WhatsApp.',pvista:5,pqtd:10,minimo:4,mostrar:false,mtitulo:'Descontos para você',mtexto:'',mbotao:'Ver as peças',...d});
+const cfg=()=>({nomeloja:'Bela Vitta Store',frase:'Moda em Cajari, MA. Escolha as peças e envie o pedido pelo WhatsApp.',pvista:5,pqtd:10,minimo:3,mostrar:false,mtitulo:'Descontos para você',mtexto:'',mbotao:'Ver as peças',...d});
 function resumo(){
   const q=escolhidos().reduce((s,p)=>s+cart[p.id],0),sub=total();
   const c=cfg();
-  const pct=Math.max(q>=c.minimo?c.pqtd:0,$('pagamento').value==='vista'?c.pvista:0);
+  const aVista=['pix','cartao_vista'].includes($('pagamento').value);
+  const pct=Math.max(q>=c.minimo?c.pqtd:0,aVista?c.pvista:0);
   const desc=Math.round(sub*pct)/100;
   return{sub,pct,desc,final:sub-desc};
 }
@@ -274,6 +277,12 @@ $('testar').onclick=()=>{
 function loja(){
   const c=cfg();
   aviso(c);
+  $('promocao-quantidade').hidden=admin||!c.pqtd;
+  $('promocao-quantidade').replaceChildren(el('strong',`A partir de ${c.minimo} peças, ganhe ${c.pqtd}% de desconto!`),el('span','Desconto automático na sacola. Não acumula com o desconto à vista.'),Object.assign(el('a','Seja afiliado · Ganhe 20% de comissão'),{href:'/#afiliados'}));
+  $('afiliados').hidden=admin;
+  $('afiliados-whatsapp').hidden=!d.zap||admin;
+  $('afiliados-sem-contato').hidden=!!d.zap;
+  if(d.zap)$('afiliados-whatsapp').href=`https://wa.me/${d.zap}?text=${encodeURIComponent(`Olá, ${c.nomeloja}! Quero ser afiliado da loja e saber como participar do programa com 20% de comissão por indicação.`)}`;
   document.title=$('h-titulo').textContent=c.nomeloja;
   $('h-frase').textContent=c.frase;
   const i=d.info||{};
@@ -284,7 +293,7 @@ function loja(){
   const marca=el('div','',null,'rodape-marca');marca.append(el('span','BV',null,'rodape-monograma'),el('h2',c.nomeloja),el('p','Seu estilo. Sua essência.'));
   const contatos=el('div','',null,'rodape-contatos');contatos.append(el('h3','Vamos nos encontrar'),...linhas.filter(l=>l[1]).map(l=>{const p=el('p');p.append(el('span',l[0]),document.createTextNode(l[1]));return p}),mapa);
   const atalhos=el('div','',null,'rodape-atalhos');atalhos.append(el('h3','Explore a Bela Vitta'));
-  for(const [texto,href] of [['A coleção','/#catalogo'],['Sobre a loja','/#sobre']]){const a=el('a',texto);a.href=href;atalhos.append(a)}
+  for(const [texto,href] of [['A coleção','/#catalogo'],['Sobre a loja','/#sobre'],['Seja afiliado','/#afiliados']]){const a=el('a',texto);a.href=href;atalhos.append(a)}
   if(i.instagram){const a=el('a','Instagram ↗');a.href='https://www.instagram.com/'+encodeURIComponent(i.instagram.replace(/^@/,''))+'/';a.target='_blank';a.rel='noopener';atalhos.append(a)}
   if(d.zap){const a=el('a','Fale pelo WhatsApp ↗');a.href='https://wa.me/'+d.zap;a.target='_blank';a.rel='noopener';atalhos.append(a)}
   $('rodape').replaceChildren(marca,contatos,atalhos);
@@ -309,7 +318,30 @@ function preencher(){
   $('mostrar').checked=c.mostrar;
   $('geral').value=c.geral||0;
   for(const k of ['endereco','horario','formas','instagram'])$(k).value=(c.info||{})[k]||'';
+  /* FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+  $('frete-ativo').checked=!!c.frete?.ativo;
+  $('frete-origem').value=c.frete?.cep||'65210000';
+  for(const campo of ['peso','altura','largura','comprimento'])$('frete-'+campo).value=c.frete?.[campo]||'';
+  */
 }
+/* FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+$('salvar-frete').onclick=async()=>{
+  const config={ativo:$('frete-ativo').checked,cep:$('frete-origem').value.replace(/\D/g,'')};
+  for(const campo of ['peso','altura','largura','comprimento'])config[campo]=Number($('frete-'+campo).value);
+  if(config.ativo){
+    if(!/^\d{8}$/.test(config.cep)||config.cep==='00000000'){alert('Informe o CEP de origem com 8 dígitos.');return}
+    for(const campo of ['peso','altura','largura','comprimento']){
+      const input=$('frete-'+campo);
+      if(!input.value){alert('Informe o peso e todas as medidas para estimar o frete.');input.focus();return}
+      if(!input.reportValidity())return;
+    }
+  }
+  $('salvar-frete').disabled=true;
+  d.frete=config;
+  if(await guardar()){preencher();render();await carregarFrete()}
+  $('salvar-frete').disabled=false;
+};
+*/
 $('entendi').onclick=()=>$('promo').close();
 
 function renderProdutos(){
@@ -384,10 +416,73 @@ function mudar(id,n,notificar=false){
 }
 function escolhidos(){return d.produtos.filter(p=>cart[p.id])}
 function total(){return escolhidos().reduce((s,p)=>s+valor(p)*cart[p.id],0)}
+/* FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+const cepEntrega=()=>$('frete-cep').value.replace(/\D/g,'');
+const chaveFrete=()=>JSON.stringify([d.v,escolhidos().map(p=>[String(p.id),cart[p.id],valor(p)]),$('pagamento').value,cepEntrega()]);
+function freteSelecionado(){
+  return cotacaoFrete&&cotacaoFrete.chave===chaveFrete()&&cotacaoFrete.expira>Date.now()?cotacaoFrete.opcoes.find(o=>o.id===cotacaoFrete.escolha):null;
+}
+function limparCotacao(mensagem=''){
+  if(consultaFrete)consultaFrete.controller.abort();
+  consultaFrete=null;cotacaoFrete=null;clearTimeout(timerFrete);
+  $('frete-resultados').replaceChildren();$('frete-opcoes').hidden=true;
+  $('frete-status').textContent=mensagem;
+  $('calcular-frete').disabled=!freteDisponivel||!escolhidos().length;
+}
+async function carregarFrete(){
+  try{
+    const resposta=await fetch('/api/frete',{cache:'no-store'});
+    if(!resposta.ok)throw new Error();
+    freteDisponivel=(await resposta.json()).disponivel===true;
+  }catch{freteDisponivel=false}
+  limparCotacao(freteDisponivel?'Informe seu CEP para consultar PAC e Sedex.':'Consulte a entrega com a loja pelo WhatsApp.');
+  $('frete-config-status').textContent=freteDisponivel?'Consulta de frete disponível.':'Para disponibilizar a consulta, ative o frete, preencha o CEP/peso/medidas e configure MELHOR_ENVIO_TOKEN e MELHOR_ENVIO_CONTATO no servidor.';
+  carrinho();
+}
+$('frete-cep').value=sessionStorage.getItem('cepEntrega')||'';
+$('frete-cep').oninput=()=>{
+  $('frete-cep').value=cepEntrega().slice(0,8).replace(/^(\d{5})(\d)/,'$1-$2');
+  sessionStorage.setItem('cepEntrega',$('frete-cep').value);
+  carrinho();
+};
+$('frete-cep').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!$('calcular-frete').disabled)$('calcular-frete').click()}};
+$('calcular-frete').onclick=async()=>{
+  if(!escolhidos().length)return;
+  if(cepEntrega().length!==8||cepEntrega()==='00000000'){$('frete-status').textContent='Informe um CEP com 8 dígitos.';$('frete-cep').focus();return}
+  limparCotacao('Consultando PAC e Sedex…');carrinho();
+  const consulta={controller:new AbortController(),chave:chaveFrete()};consultaFrete=consulta;
+  $('calcular-frete').disabled=true;
+  try{
+    const resposta=await fetch('/api/frete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cep:cepEntrega(),pagamento:$('pagamento').value,itens:escolhidos().map(p=>({id:p.id,quantidade:cart[p.id]}))}),signal:consulta.controller.signal});
+    const resultado=await resposta.json();
+    if(consultaFrete!==consulta||consulta.chave!==chaveFrete())return;
+    if(!resposta.ok)throw new Error(resultado.erro||'Não foi possível consultar o frete agora.');
+    if(resultado.teste){$('frete-status').textContent='A consulta está em teste. Confirme o frete diretamente com a loja.';return}
+    if(!resultado.opcoes.length){$('frete-status').textContent='PAC e Sedex não disponíveis para este CEP ou pacote. Combine a entrega com a loja.';return}
+    cotacaoFrete={chave:consulta.chave,opcoes:resultado.opcoes,escolha:null,expira:Date.now()+resultado.validade*1000};
+    const opcao=(id,texto)=>{
+      const label=el('label','',null,'frete-opcao'),radio=el('input');radio.type='radio';radio.name='opcao-frete';radio.value=id;radio.checked=!id;
+      radio.onchange=()=>{if(cotacaoFrete){cotacaoFrete.escolha=id;$('frete-status').textContent=id?'Frete incluído no total estimado. Confirme o valor e o prazo com a loja.':'Entrega a combinar com a loja.';carrinho()}};
+      label.append(radio,el('span',texto));return label;
+    };
+    const prazo=o=>o.prazo?(o.prazo.minimo===o.prazo.maximo?`${o.prazo.maximo} ${o.prazo.maximo===1?'dia útil':'dias úteis'}`:`${o.prazo.minimo} a ${o.prazo.maximo} dias úteis`):'prazo a confirmar';
+    $('frete-resultados').replaceChildren(...resultado.opcoes.map(o=>opcao(o.id,`${o.nome} · ${R(o.preco)} · ${prazo(o)}`)),opcao('','Combinar entrega com a loja'));
+    $('frete-opcoes').hidden=false;
+    $('frete-status').textContent='Selecione um envio para ver o total estimado com frete.';
+    timerFrete=setTimeout(()=>{limparCotacao('A estimativa venceu. Calcule o frete novamente.');carrinho()},resultado.validade*1000);
+  }catch(e){if(consultaFrete===consulta&&e.name!=='AbortError')$('frete-status').textContent=e instanceof TypeError||e instanceof SyntaxError?'Não foi possível consultar o frete agora. Tente novamente ou combine a entrega pelo WhatsApp.':e.message||'Não foi possível consultar o frete. Tente novamente.'}
+  finally{if(consultaFrete===consulta){consultaFrete=null;$('calcular-frete').disabled=!freteDisponivel||!escolhidos().length}}
+};
+*/
 function carrinho(){
   const foco=document.activeElement,produtoFoco=foco.dataset?.produto,acaoFoco=foco.dataset?.acao;
   for(const id of Object.keys(cart)){const p=d.produtos.find(p=>String(p.id)===id);if(!p||!disponivel(p)||!Number.isInteger(cart[id])||cart[id]<1)delete cart[id];else cart[id]=Math.min(999,cart[id])}
   salvarCarrinho();
+  /* FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+  const chave=chaveFrete();
+  if((cotacaoFrete&&(cotacaoFrete.chave!==chave||cotacaoFrete.expira<=Date.now()))||(consultaFrete&&consultaFrete.chave!==chave))limparCotacao('A sacola ou o CEP mudou. Calcule o frete novamente.');
+  $('calcular-frete').disabled=!freteDisponivel||!escolhidos().length||!!consultaFrete;
+  */
   const q=Object.values(cart).reduce((a,b)=>a+b,0);
   $('abrir').hidden=admin;
   $('carrinho-contador').textContent=String(q);
@@ -408,7 +503,15 @@ function carrinho(){
   }));
   if(produtoFoco&&$('cart').open){const proximo=[...$('linhas').querySelectorAll('button')].find(b=>b.dataset.produto===produtoFoco&&b.dataset.acao===acaoFoco);(proximo||$('fechar-carrinho')).focus()}
   const t=resumo();
+  const c=cfg();
+  $('carrinho-promocao').hidden=!c.pqtd;
+  $('carrinho-promocao').textContent=q>=c.minimo?`Você ganhou ${c.pqtd}% de desconto por levar ${c.minimo} peças ou mais! Vale o maior desconto, sem acumular com o desconto à vista.`:`A partir de ${c.minimo} peças, ganhe ${c.pqtd}% de desconto! Faltam ${c.minimo-q} ${c.minimo-q===1?'peça':'peças'} para aproveitar. Não acumula com o desconto à vista.`;
   $('totais').replaceChildren(el('p','Subtotal: '+R(t.sub)),el('p',t.pct?`Desconto de ${t.pct}%: -${R(t.desc)}`:''),el('h3','Total: '+R(t.final)));
+  /* FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+  const envio=freteSelecionado();
+  if(envio)$('totais').append(el('p',`Frete estimado (${envio.nome}): ${R(envio.preco)}`),el('h3','Total estimado com frete: '+R(t.final+envio.preco)));
+  else $('totais').append(el('p','Frete a combinar com a loja.'));
+  */
 }
 let fechandoCarrinho=false;
 function abrirCarrinho(){
@@ -432,7 +535,12 @@ $('cart').addEventListener('click',e=>{const r=$('cart').getBoundingClientRect()
 $('enviar').onclick=()=>{
   if(!escolhidos().length){$('aviso').textContent='O carrinho está vazio.';return}
   if(!d.zap){$('aviso').textContent='A loja ainda não cadastrou o número de WhatsApp.';return}
-  const msg=[`Olá, ${cfg().nomeloja}! Quero fazer este pedido:`,...escolhidos().map(p=>`${cart[p.id]}x ${p.titulo} - ${R(valor(p)*cart[p.id])}`),'Subtotal: '+R(resumo().sub),'Desconto: '+resumo().pct+'%','Total: '+R(resumo().final),'Pagamento: '+$('pagamento').selectedOptions[0].text,'Nome: '+$('nome').value,'Observação: '+$('obs').value].join('\n');
+  /* FRETE PAUSADO: descomentar a mensagem com frete e remover a mensagem simples abaixo ao reativar.
+  const envio=freteSelecionado(),t=resumo();
+  const msg=[`Olá, ${cfg().nomeloja}! Quero fazer este pedido:`,...escolhidos().map(p=>`${cart[p.id]}x ${p.titulo} - ${R(valor(p)*cart[p.id])}`),'Subtotal: '+R(t.sub),'Desconto: '+t.pct+'%','Total dos produtos: '+R(t.final),...(cepEntrega()?['CEP de entrega: '+$('frete-cep').value]:[]),...(envio?[`Frete estimado (${envio.nome}): ${R(envio.preco)}`,'Total estimado com frete: '+R(t.final+envio.preco),'Confirmar valor e prazo de entrega com a loja.']:['Frete: a combinar com a loja.']),'Pagamento: '+$('pagamento').selectedOptions[0].text,'Nome: '+$('nome').value,'Observação: '+$('obs').value].join('\n');
+  */
+  const t=resumo();
+  const msg=[`Olá, ${cfg().nomeloja}! Quero fazer este pedido:`,...escolhidos().map(p=>`${cart[p.id]}x ${p.titulo} - ${R(valor(p)*cart[p.id])}`),'Subtotal: '+R(t.sub),'Desconto: '+t.pct+'%','Total: '+R(t.final),'Pagamento: '+$('pagamento').selectedOptions[0].text,'Nome: '+$('nome').value,'Observação: '+$('obs').value].join('\n');
   location.href=`https://wa.me/${d.zap}?text=${encodeURIComponent(msg)}`;
 };
 
@@ -502,6 +610,8 @@ async function iniciar(){
   if(ok)for(const e of document.querySelectorAll('header,main,#faixa,footer,#inicio-loja,#sobre,.aviso-topo'))e.style.display='none';
   preencher();
   render();
+  // FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
+  // carregarFrete();
   if(!admin&&!rotaProduto&&cfg().mostrar&&(cfg().mtexto||cfg().pvista||cfg().pqtd)&&!sessionStorage.getItem('promo')){$('promo').showModal();sessionStorage.setItem('promo','1')}
 }
 iniciar();

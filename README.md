@@ -57,7 +57,7 @@ Todos os produtos precisam de uma categoria válida. Produtos de instalações a
 
 **Promoções**
 - Desconto na loja toda: calculado sobre o preço normal; 0 desliga. Não soma com a oferta da peça (vale o menor preço).
-- Desconto à vista e por quantidade (padrão: 5% e 10% a partir de 4 peças). Não somam entre si, vale o maior. Aplicam-se no carrinho, inclusive sobre peças em promoção.
+- Desconto à vista e por quantidade (padrão: 5% e 10% a partir de 3 peças). O desconto à vista vale para **Pix à vista** e **Cartão à vista**; **Parcelado no cartão** não recebe esse desconto. O desconto por quantidade continua válido em qualquer forma de pagamento. Não somam entre si, vale o maior. Aplicam-se no carrinho, inclusive sobre peças em promoção. O aviso no topo e na sacola acompanha os valores definidos no painel. A antiga promoção padrão de 10% a partir de 4 peças passa para 3 peças ao iniciar o servidor; promoções personalizadas são preservadas.
 - Em vários produtos: marque as peças na lista de Produtos e aplique ou tire a oferta. Para excluir em lote, use **Excluir selecionados** em Produtos.
 
 **Mensagem de boas-vindas:** liga ou desliga a janela e muda título, mensagem e botão. Mensagem em branco usa o texto automático dos descontos. Texto próprio não altera o cálculo.
@@ -66,6 +66,30 @@ Todos os produtos precisam de uma categoria válida. Produtos de instalações a
 
 ## Como a cliente compra
 Escolhe as peças, abre o carrinho, informa pagamento, nome e observação e toca em **Enviar pelo WhatsApp**. A mensagem abre pronta e ela precisa confirmar o envio. A página de cada produto mostra a galeria, a quantidade desejada e a descrição abaixo. No painel, o campo **Disponibilidade** permite marcar **Em estoque** ou **Esgotado**; produtos antigos começam disponíveis. Produtos esgotados não podem ser adicionados ao carrinho. O carrinho é mantido na mesma aba ao navegar entre páginas. Não há pagamento online nem baixa automática de estoque: confirme disponibilidade e valor na conversa.
+
+## Programa de afiliados
+A seção **Seja afiliado** apresenta a comissão de **20% nas vendas por indicação**, sem manter estoque e compartilhando o catálogo de casa. Há atalhos no menu, no aviso de desconto e no rodapé. O botão **Quero ser afiliado** abre uma conversa no WhatsApp cadastrado em **Loja e contato**. A participação, a identificação das indicações e o pagamento das comissões são combinados com a loja pelo atendimento.
+
+## Estimativa de frete por CEP
+
+**Temporariamente desativada:** a interface, a inicialização e as rotas de consulta estão comentadas com o marcador `FRETE PAUSADO`. A sacola segue com os produtos, descontos e envio do pedido pelo WhatsApp, sem consultar frete ou exibir campos de CEP. O código da integração e seus testes foram preservados.
+
+Para reativar, descomente os blocos marcados em `public/index.html`, `public/app.js`, `public/style.css` e `server.js`. Na mensagem do WhatsApp, restaure a versão com frete e remova a versão simples para não duplicar as variáveis. Depois, siga a configuração abaixo.
+
+A sacola permite consultar **PAC e Sedex** pela [API do Melhor Envio](https://docs.melhorenvio.com.br/reference/introducao-api-melhor-envio), cuja integração é gratuita. A postagem é paga separadamente, pelas tarifas do Melhor Envio, que podem diferir das tarifas de balcão dos Correios. Não é necessário contratar diretamente a API dos Correios.
+
+Para ativar:
+
+1. Crie sua conta no Melhor Envio e gere um token com permissão **Cotação de fretes** (`shipping-calculate`) na área [Gerenciar tokens](https://melhorenvio.com.br/painel/gerenciar/tokens).
+2. Copie `.env.local.example` para `.env.local`. Preencha `MELHOR_ENVIO_TOKEN` e `MELHOR_ENVIO_CONTATO` com o token e um e-mail de contato técnico. Mantenha `MELHOR_ENVIO_SANDBOX=false` para produção. O `.env.local` fica fora do Git e é carregado tanto na execução local quanto no Docker Compose (2.24 ou mais recente). Não coloque o token nos campos do catálogo nem no JavaScript público.
+3. Reinicie o servidor local ou execute `docker compose up -d --build`.
+4. No painel, abra **Frete por CEP**, confira o CEP de origem (preenchido inicialmente com **65210-000**), informe peso em **kg** e altura/largura/comprimento em **cm** de uma peça média já embalada, marque **Ativar estimativa de frete na sacola** e salve.
+
+A consulta usa essas medidas médias para cada unidade da sacola, e o Melhor Envio estima o empacotamento. A quantidade e os preços, incluindo descontos, vêm do catálogo no servidor. Como as medidas não são individuais por produto, o resultado é aproximado; confira o pacote real antes de contratar o envio. Para produtos muito diferentes, confirme o frete no atendimento.
+
+A cliente pode informar o CEP, calcular e escolher uma modalidade para ver o **total estimado com frete**. O frete não recebe os descontos dos produtos. A consulta é opcional; sem selecionar uma modalidade, a entrega fica a combinar. A mensagem do WhatsApp inclui o CEP e, quando selecionados, a modalidade, o frete e o total estimados. Prazos são contados em dias úteis após a postagem e precisam ser confirmados pela loja.
+
+Alterar CEP, produtos, quantidades ou pagamento descarta a cotação anterior. Cotações expiram após 15 minutos. Consultas iguais usam cache de até 1 minuto. Sem configuração, sem cobertura ou com falha do provedor, a sacola orienta combinar a entrega pelo WhatsApp, sem inventar preços. O modo sandbox não apresenta preços de teste às clientes. Esta integração apenas consulta valores: não compra etiquetas nem contrata fretes automaticamente.
 
 ## Ícone do botão flutuante
 Coloque o ícone oficial como `public/whatsapp.png` e rode `make up`. Sem o arquivo, aparece um balão de conversa. O botão só aparece com o número cadastrado.
