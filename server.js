@@ -82,8 +82,11 @@ function salvarFoto(f){
   fs.writeFileSync(path.join(FOTOS,nome),bin);
   return '/fotos/'+nome;
 }
+const atenderDividas=require('./dividas').criarControleDividas(db,{autorizado,enviar});
 http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
+  if(atenderDividas(req,res,url))return;
+  if(req.method==='GET'&&url==='/dividas.js')return enviar(res,200,fs.readFileSync(path.join(__dirname,'public','dividas.js')),'text/javascript; charset=utf-8','no-cache');
   if(req.method==='GET'&&(url==='/'||url==='/admin'||/^\/produto\/[^/]+$/.test(url)))return enviar(res,200,fs.readFileSync(pagina),'text/html; charset=utf-8');
   const estatico={'/vendor/toastify-1.12.0.js':'text/javascript; charset=utf-8','/vendor/toastify-1.12.0.css':'text/css; charset=utf-8','/favicon.ico':'image/x-icon','/whatsapp.png':'image/png','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8'};
   if(req.method==='GET'&&Object.hasOwn(estatico,url)&&fs.existsSync(path.join(__dirname,'public',url)))

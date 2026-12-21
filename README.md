@@ -55,6 +55,14 @@ Na página principal, escolha **Categoria** para exibir apenas os produtos desse
 
 Todos os produtos precisam de uma categoria válida. Produtos de instalações antigas sem classificação são migrados para **Roupas**; ajuste a categoria pelo painel quando necessário. Para classificar vários de uma vez, marque os produtos, escolha **Categoria para os produtos selecionados** e toque em **Mover selecionados para categoria**.
 
+**Devedores · contas a receber:** controle exclusivo do admin, protegido pela mesma senha do painel. Cadastre o nome, telefone opcional, descrição da compra, total, valor já pago, data da compra, prazo combinado e observações. Por exemplo: compra de R$ 300 com R$ 150 de entrada mostra R$ 150 a receber; compra de R$ 100 sem entrada mostra R$ 100 a receber. Cada compra tem seu próprio registro, inclusive para a mesma pessoa.
+
+Use **Registrar pagamento** para receber uma parte ou todo o saldo. O histórico permite editar valor, data e observação ou excluir um pagamento lançado por engano. O saldo e a situação (**Em aberto**, **Atrasada** ou **Quitada**) são recalculados automaticamente. Valores acima do saldo são recusados. A entrada é registrada na data da compra; ajuste sua data pelo histórico, se necessário. Ao editar a dívida, o total recebido só pode ser alterado pelo histórico de pagamentos.
+
+Busque por nome, telefone, descrição ou observações e filtre por dívidas em aberto, atrasadas, que vencem hoje, quitadas ou todas. Os resumos mostram o total vendido a prazo, recebido, a receber e em atraso de todos os registros, independentemente do filtro. As datas usam o horário de Fortaleza. Use **Atualizar lista** para conferir mudanças feitas em outro aparelho; o sistema recusa alterações sobre uma versão desatualizada. **Editar dívida** permite corrigir dados ou renegociar o prazo; **Excluir dívida** pede confirmação e apaga também o histórico. Para manter uma compra quitada no histórico, registre o último pagamento em vez de excluí-la.
+
+Os registros ficam em uma tabela própria no mesmo banco SQLite, incluída no backup habitual, e não aparecem na vitrine nem na API pública do catálogo. Importar ou alterar o catálogo preserva as dívidas. O controle é manual, sem cobranças ou mensagens automáticas.
+
 **Promoções**
 - Desconto na loja toda: calculado sobre o preço normal; 0 desliga. Não soma com a oferta da peça (vale o menor preço).
 - Desconto à vista e por quantidade (padrão: 5% e 10% a partir de 3 peças). O desconto à vista vale para **Pix à vista** e **Cartão à vista**; **Parcelado no cartão** não recebe esse desconto. O desconto por quantidade continua válido em qualquer forma de pagamento. Não somam entre si, vale o maior. Aplicam-se no carrinho, inclusive sobre peças em promoção. O aviso no topo e na sacola acompanha os valores definidos no painel. A antiga promoção padrão de 10% a partir de 4 peças passa para 3 peças ao iniciar o servidor; promoções personalizadas são preservadas.
@@ -134,6 +142,8 @@ public/style.css    visual
 public/app.js       funções da loja e do painel
 public/assets/     monograma, foto de campanha, exemplos e fontes locais
 server.js           API, banco e fotos
+dividas.js          API privada de dívidas e pagamentos
+public/dividas.js   controle de devedores no painel
 Dockerfile, docker-compose.yml, Makefile, .env.example
 ```
 

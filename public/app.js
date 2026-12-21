@@ -612,6 +612,7 @@ async function iniciar(){
   render();
   // FRETE PAUSADO: descomentar ao reativar a consulta por CEP.
   // carregarFrete();
+  if(ok)iniciarDividas(senha);
   if(!admin&&!rotaProduto&&cfg().mostrar&&(cfg().mtexto||cfg().pvista||cfg().pqtd)&&!sessionStorage.getItem('promo')){$('promo').showModal();sessionStorage.setItem('promo','1')}
 }
 iniciar();

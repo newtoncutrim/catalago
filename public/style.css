@@ -277,6 +277,39 @@ body.carrinho-aberto{overflow:hidden}
 #categorias-admin span{flex:1;min-width:130px}
 #excluir-categoria label{display:block;margin:15px 0}
 #excluir-categoria-erro{color:var(--tag)}
+.dividas-resumo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.dividas-resumo>div{padding:14px;background:var(--cream);border:1px solid var(--line);border-radius:3px;min-width:0}
+.dividas-resumo span{display:block;font-size:11px;color:var(--mut)}
+.dividas-resumo strong{display:block;font-size:clamp(15px,3vw,21px);overflow-wrap:anywhere}
+#dividas-status{margin-top:12px;white-space:pre-wrap}
+#admin .dividas-erro,#divida-pagamento-erro{color:var(--tag)}
+#admin .dividas-nota,#dividas-contagem{font-size:11px;margin:10px 0}
+#divida-saldo{display:block;margin-top:5px;padding:10px 0;font-size:16px;font-weight:600}
+#divida-entrada[readonly]{background:var(--soft)}
+#dividas-lista{display:grid;gap:16px;margin-top:16px}
+.divida-card{border:1px solid var(--line);padding:16px;border-radius:3px;min-width:0}
+.divida-card p{font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+.divida-cabecalho{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.divida-cabecalho>div{min-width:0}
+.divida-cabecalho h4{font-size:16px;margin:0;overflow-wrap:anywhere}
+.divida-situacao{padding:3px 9px;font-size:10px;font-weight:600;white-space:nowrap;background:var(--cream);border-radius:3px}
+.divida-situacao.atrasada{background:#fbe9e4;color:#8a2e20}
+.divida-situacao.quitada{background:#e8f3e9;color:#275c37}
+.divida-valores{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;padding:12px 0;margin:10px 0;border-block:1px solid var(--line)}
+.divida-valores dt{font-size:11px;color:var(--mut)}
+.divida-valores dd{margin:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.divida-valores>div:last-child dd{color:var(--tag)}
+.divida-texto{white-space:pre-wrap}
+.divida-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.divida-acoes button{flex:1 1 auto}
+#admin .dividas-excluir{color:var(--tag)}
+#admin .divida-historico{padding:0 12px;margin-top:14px}
+#admin .divida-historico[open]{padding-bottom:12px}
+#admin .divida-historico summary{font-size:12px;min-height:44px;padding:12px 0}
+.divida-pagamento-linha{padding:10px 0;border-bottom:1px solid var(--line)}
+.divida-pagamento-linha:last-child{border-bottom:0}
+.divida-pagamento-linha strong{font-size:12px}
+.dividas-vazio{padding:20px;background:var(--soft)}
 @keyframes abrir-carrinho{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @media(max-width:1320px){.afiliados{margin:60px 32px 0;padding:40px;gap:40px}}
 @media(max-width:1000px){.menu-principal{display:none}}

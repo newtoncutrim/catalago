@@ -1,6 +1,6 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY server.js frete.js ./
+COPY server.js frete.js dividas.js ./
 COPY public ./public
 RUN mkdir /data && chown node:node /data
 USER node
